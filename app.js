@@ -339,7 +339,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const extraPeopleCount = people > baseQuota ? (people - baseQuota) : 0;
-    const extraPeopleCost = extraPeopleCount * 15000;
+    let extraPeopleCost = 0;
+    if (extraPeopleCount > 0) {
+      if (isNongkrong) {
+        // Nongkrong Cantik: 1 extra person = 15.000, 2 extra people = 25.000, >2 extra = 25.000 + (n-2)*15.000
+        if (extraPeopleCount === 1) {
+          extraPeopleCost = 15000;
+        } else if (extraPeopleCount === 2) {
+          extraPeopleCost = 25000;
+        } else {
+          extraPeopleCost = 25000 + (extraPeopleCount - 2) * 15000;
+        }
+      } else {
+        // Special Moments: 1 extra person = 10.000, 2 extra people = 15.000, >2 extra = 15.000 + (n-2)*10.000
+        if (extraPeopleCount === 1) {
+          extraPeopleCost = 10000;
+        } else if (extraPeopleCount === 2) {
+          extraPeopleCost = 15000;
+        } else {
+          extraPeopleCost = 15000 + (extraPeopleCount - 2) * 10000;
+        }
+      }
+    }
 
     let extraMinutes = 0;
     if (extraSessionSelect && extraSessionSelect.value) {
@@ -385,7 +406,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const calc = calculateBookingPrice();
 
     if (peopleHint) {
-      peopleHint.textContent = 'Kuota dasar paket: 1 orang. Tambah orang: +Rp15.000/orang.';
+      if (calc.isNongkrong) {
+        peopleHint.textContent = 'Kuota dasar: 1 orang. Tambah orang: +Rp15.000 (1 org) atau +Rp25.000 (2 org).';
+      } else {
+        peopleHint.textContent = 'Kuota dasar: 1 orang. Tambah orang: +Rp10.000 (1 org) atau +Rp15.000 (2 org).';
+      }
     }
 
     if (sessionHint) {
@@ -426,7 +451,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (calcExtraPeopleRow) {
       if (calc.extraPeopleCount > 0) {
         calcExtraPeopleRow.style.display = 'flex';
-        if (calcExtraPeopleText) calcExtraPeopleText.textContent = `Tambah Person (+${calc.extraPeopleCount} orang)`;
+        if (calcExtraPeopleText) {
+          calcExtraPeopleText.textContent = `Tambah Person (+${calc.extraPeopleCount} orang${calc.extraPeopleCount === 2 ? ' promo' : ''})`;
+        }
         if (calcExtraPeoplePrice) calcExtraPeoplePrice.textContent = `+${formatRupiah(calc.extraPeopleCost)}`;
       } else {
         calcExtraPeopleRow.style.display = 'none';
@@ -515,13 +542,19 @@ document.addEventListener('DOMContentLoaded', () => {
     dateInput.min = new Date().toISOString().split('T')[0];
 
     // Build 24-hour time options (every 30 minutes, 00.00 - 23.30)
-    function setMinTime(minVal) {
+    function setTimeRange(minVal, maxVal) {
       if (!timeInput) return;
       Array.from(timeInput.options).forEach(opt => {
         if (!opt.value) return;
-        opt.disabled = !!minVal && opt.value < minVal;
+        const isBeforeMin = !!minVal && opt.value < minVal;
+        const isAfterMax = !!maxVal && opt.value > maxVal;
+        opt.disabled = isBeforeMin || isAfterMax;
       });
-      if (timeInput.value && minVal && timeInput.value < minVal) timeInput.value = '';
+      if (timeInput.value) {
+        if ((minVal && timeInput.value < minVal) || (maxVal && timeInput.value > maxVal)) {
+          timeInput.value = '';
+        }
+      }
     }
 
     if (timeInput && timeInput.tagName === 'SELECT') {
@@ -543,25 +576,34 @@ document.addEventListener('DOMContentLoaded', () => {
           timeSlotNotice.style.display = 'none';
           timeSlotNotice.innerHTML = '';
         }
-        setMinTime(null);
+        setTimeRange(null, null);
         return;
       }
 
       const [y, m, d] = dateVal.split('-').map(Number);
       const chosenDate = new Date(y, m - 1, d);
+      const isDecember = m === 12;
       const day = chosenDate.getDay(); // 0 is Sunday, 6 is Saturday
 
-      if (day >= 1 && day <= 5) {
-        // Weekday (Senin - Jumat) -> Only from 17:00
-        setMinTime('17:00');
+      if (isDecember) {
+        // Bulan Desember: SEMUA HARI buka 08.00 - 20.00 WIB
+        setTimeRange('08:00', '20:00');
+        if (timeSlotNotice) {
+          timeSlotNotice.className = 'col-span-2 time-notice december-notice';
+          timeSlotNotice.innerHTML = '🎄 <strong>Spesial Bulan Desember:</strong> Semua hari (Senin–Minggu) tersedia &amp; buka mulai pukul <strong>08.00 – 20.00 WIB</strong>!';
+          timeSlotNotice.style.display = 'block';
+        }
+      } else if (day >= 1 && day <= 5) {
+        // Weekday (Senin - Jumat) di luar Desember -> Only from 17:00
+        setTimeRange('17:00', null);
         if (timeSlotNotice) {
           timeSlotNotice.className = 'col-span-2 time-notice weekday-notice';
           timeSlotNotice.innerHTML = '🌙 <strong>Sesi Weekday (Senin–Jumat):</strong> Sesi hanya tersedia mulai pukul <strong>17.00 WIB</strong> (sesi sore & malam).';
           timeSlotNotice.style.display = 'block';
         }
       } else {
-        // Weekend (Sabtu & Minggu) -> Flexible all day
-        setMinTime(null);
+        // Weekend (Sabtu & Minggu) di luar Desember -> Flexible all day
+        setTimeRange(null, null);
         if (timeSlotNotice) {
           timeSlotNotice.className = 'col-span-2 time-notice weekend-notice';
           timeSlotNotice.innerHTML = '☀️ <strong>Sesi Weekend (Sabtu–Minggu):</strong> Ketersediaan fleksibel seharian.';
@@ -607,13 +649,23 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Validate Weekday vs Weekend schedule
+      // Validate Weekday vs Weekend vs December schedule
       const [year, month, day] = date.split('-').map(Number);
       const bookingDate = new Date(year, month - 1, day);
+      const isDecember = month === 12;
       const dayOfWeek = bookingDate.getDay(); // 0: Sun, 6: Sat, 1-5: Mon-Fri
       const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
 
-      if (isWeekday && time < '17:00') {
+      if (isDecember) {
+        if (time < '08:00' || time > '20:00') {
+          if (formError) {
+            formError.textContent = 'Khusus bulan Desember, sesi foto tersedia setiap hari mulai pukul 08.00 hingga 20.00 WIB.';
+            formError.style.display = 'block';
+          }
+          if (timeInput) timeInput.focus();
+          return;
+        }
+      } else if (isWeekday && time < '17:00') {
         if (formError) {
           formError.textContent = 'Untuk hari Senin–Jumat (weekday), sesi foto hanya tersedia mulai pukul 17.00 WIB. Silakan pilih jam 17.00 ke atas atau pilih hari Sabtu/Minggu.';
           formError.style.display = 'block';
@@ -658,6 +710,9 @@ document.addEventListener('DOMContentLoaded', () => {
         'Catatan',
         '• Jam booking = waktu sesi dimulai (harap hadir 10 mnt sebelumnya)',
         '• Telat = durasi sesi terpotong (foto sesuai sisa waktu jadwal booking)',
+        isDecember
+          ? '• Jadwal: Spesial Desember (buka setiap hari jam 08.00–20.00 WIB)'
+          : (isWeekday ? '• Jadwal: Weekday mulai 17.00 WIB' : '• Jadwal: Weekend fleksibel seharian'),
         calc.isSurabayaBarat
           ? '• Transport: FREE transport (area Surabaya Barat)'
           : `• Transport: Exclude fee transport (area ${calc.area}, fee transport menyesuaikan jarak)`,

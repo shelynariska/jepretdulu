@@ -769,6 +769,16 @@ button, input, select {
   border-color: var(--color-coffee);
 }
 
+.addon-card-pink {
+  background-color: #fff7f6;
+  border-color: rgba(198, 108, 116, 0.35);
+}
+
+.addon-card-butter {
+  background-color: #fffdf5;
+  border-color: rgba(244, 215, 123, 0.7);
+}
+
 .addon-icon-badge {
   font-size: 1.75rem;
   flex: none;
@@ -1276,6 +1286,12 @@ button, input, select {
   background: rgba(244, 215, 123, 0.35);
   border: 1px dashed rgba(121, 86, 61, 0.35);
   color: var(--color-coffee);
+}
+
+.time-notice.december-notice {
+  background: rgba(198, 108, 116, 0.16);
+  border: 1px dashed var(--color-rose);
+  color: #79563d;
 }
 
 /* Booking Form Card */
