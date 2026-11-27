@@ -339,26 +339,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const extraPeopleCount = people > baseQuota ? (people - baseQuota) : 0;
+    const extraPeoplePairs = Math.floor(extraPeopleCount / 2);
+    const extraPeopleRemainder = extraPeopleCount % 2;
     let extraPeopleCost = 0;
     if (extraPeopleCount > 0) {
       if (isNongkrong) {
-        // Nongkrong Cantik: 1 extra person = 15.000, 2 extra people = 25.000, >2 extra = 25.000 + (n-2)*15.000
-        if (extraPeopleCount === 1) {
-          extraPeopleCost = 15000;
-        } else if (extraPeopleCount === 2) {
-          extraPeopleCost = 25000;
-        } else {
-          extraPeopleCost = 25000 + (extraPeopleCount - 2) * 15000;
-        }
+        // Nongkrong Cantik: kelipatan 2 orang = Rp25.000, sisa 1 orang (ganjil) = Rp15.000
+        extraPeopleCost = (extraPeoplePairs * 25000) + (extraPeopleRemainder * 15000);
       } else {
-        // Special Moments: 1 extra person = 10.000, 2 extra people = 15.000, >2 extra = 15.000 + (n-2)*10.000
-        if (extraPeopleCount === 1) {
-          extraPeopleCost = 10000;
-        } else if (extraPeopleCount === 2) {
-          extraPeopleCost = 15000;
-        } else {
-          extraPeopleCost = 15000 + (extraPeopleCount - 2) * 10000;
-        }
+        // Special Moments: kelipatan 2 orang = Rp15.000, sisa 1 orang (ganjil) = Rp10.000
+        extraPeopleCost = (extraPeoplePairs * 15000) + (extraPeopleRemainder * 10000);
       }
     }
 
@@ -390,6 +380,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pkgTitle,
       people,
       extraPeopleCount,
+      extraPeoplePairs,
+      extraPeopleRemainder,
       extraPeopleCost,
       extraMinutes,
       extraSessionCost,
@@ -407,9 +399,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (peopleHint) {
       if (calc.isNongkrong) {
-        peopleHint.textContent = 'Kuota dasar: 1 orang. Tambah orang: +Rp15.000 (1 org) atau +Rp25.000 (2 org).';
+        peopleHint.textContent = 'Kuota dasar: 1 orang. Tambah orang: kelipatan +Rp25.000/2 org (+Rp15.000 jika ganjil/1 org).';
       } else {
-        peopleHint.textContent = 'Kuota dasar: 1 orang. Tambah orang: +Rp10.000 (1 org) atau +Rp15.000 (2 org).';
+        peopleHint.textContent = 'Kuota dasar: 1 orang. Tambah orang: kelipatan +Rp15.000/2 org (+Rp10.000 jika ganjil/1 org).';
       }
     }
 
@@ -452,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (calc.extraPeopleCount > 0) {
         calcExtraPeopleRow.style.display = 'flex';
         if (calcExtraPeopleText) {
-          calcExtraPeopleText.textContent = `Tambah Person (+${calc.extraPeopleCount} orang${calc.extraPeopleCount === 2 ? ' promo' : ''})`;
+          calcExtraPeopleText.textContent = `Tambah Person (+${calc.extraPeopleCount} orang)`;
         }
         if (calcExtraPeoplePrice) calcExtraPeoplePrice.textContent = `+${formatRupiah(calc.extraPeopleCost)}`;
       } else {
