@@ -356,6 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (extraSessionSelect && extraSessionSelect.value) {
       extraMinutes = parseInt(extraSessionSelect.value, 10);
       if (isNaN(extraMinutes) || extraMinutes < 0) extraMinutes = 0;
+      if (extraMinutes > 20) extraMinutes = 20;
     }
     const extraSessionCost = (extraMinutes / 10) * 10000;
 
@@ -422,8 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const calcBonusText = document.getElementById('calcBonusText');
         if (calcBonusText) {
           const bonusMin = 5 * calc.sessionMultiplier;
-          const bonusEdit = 3 * calc.sessionMultiplier;
-          calcBonusText.textContent = `✨ Benefit: Tambahan ${bonusMin} mnt + Free edit ${bonusEdit} foto sampai cocok`;
+          calcBonusText.textContent = `✨ Benefit: Tambahan waktu ${bonusMin} mnt`;
         }
       } else {
         calcPkgBonusRow.style.display = 'none';
@@ -689,7 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `Jumlah: ${peopleText}`,
         `Total Durasi: ${durationText}`,
         `Lokasi: ${location}, ${area} (${calc.isSurabayaBarat ? 'FREE Transport' : 'Exclude Transport'})`,
-        ...(!calc.isNongkrong ? [`Benefit: Tambahan waktu ${5 * calc.sessionMultiplier} mnt & FREE edit ${3 * calc.sessionMultiplier} foto sampai cocok ✨`] : []),
+        ...(!calc.isNongkrong ? [`Benefit: Tambahan waktu ${5 * calc.sessionMultiplier} mnt ✨`] : []),
         '',
         'Rincian Biaya',
         `• Paket (${calc.sessionMultiplier} sesi): ${formatRupiah(calc.packageTotalCost)}`,
