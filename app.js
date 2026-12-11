@@ -366,7 +366,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalDuration = sessionTotalDuration + extraMinutes;
 
     const area = areaSelect ? areaSelect.value : 'Surabaya Barat';
-    const isSurabayaBarat = area.includes('Surabaya Barat');
 
     return {
       pkgVal,
@@ -388,7 +387,6 @@ document.addEventListener('DOMContentLoaded', () => {
       extraSessionCost,
       totalDuration,
       area,
-      isSurabayaBarat,
       totalCost,
       dpCost,
       remainingCost
@@ -454,24 +452,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (calcTransportText && calcTransportVal) {
       calcTransportText.textContent = 'Biaya Transport';
-      if (calc.isSurabayaBarat) {
-        calcTransportVal.textContent = 'FREE (Surabaya Barat)';
-        calcTransportVal.style.color = '#2e7d32';
-      } else {
-        calcTransportVal.textContent = 'Exclude fee transport';
-        calcTransportVal.style.color = '#c45d4c';
-      }
+      calcTransportVal.textContent = 'Exclude (menyesuaikan tempat)';
+      calcTransportVal.style.color = '#c45d4c';
     }
 
     const areaHint = document.getElementById('areaHint');
     if (areaHint) {
-      if (calc.isSurabayaBarat) {
-        areaHint.textContent = 'FREE transport khusus Surabaya Barat.';
-        areaHint.style.color = '';
-      } else {
-        areaHint.textContent = `Wilayah ${calc.area}: Exclude fee transport (fee transport via WhatsApp).`;
-        areaHint.style.color = '#b04a3b';
-      }
+      areaHint.textContent = `Wilayah ${calc.area}: Exclude biaya transport (fee transport menyesuaikan sesuai tempat via WhatsApp).`;
+      areaHint.style.color = '#b04a3b';
     }
 
     if (calcTotalPrice) calcTotalPrice.textContent = formatRupiah(calc.totalCost);
@@ -688,7 +676,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `Jadwal: ${formattedDate}, ${time} WIB`,
         `Jumlah: ${peopleText}`,
         `Total Durasi: ${durationText}`,
-        `Lokasi: ${location}, ${area} (${calc.isSurabayaBarat ? 'FREE Transport' : 'Exclude Transport'})`,
+        `Lokasi: ${location}, ${area} (Exclude Transport)`,
         ...(!calc.isNongkrong ? [`Benefit: Tambahan waktu ${5 * calc.sessionMultiplier} mnt ✨`] : []),
         '',
         'Rincian Biaya',
@@ -705,9 +693,7 @@ document.addEventListener('DOMContentLoaded', () => {
         isDecember
           ? '• Jadwal: Spesial Desember (buka setiap hari jam 08.00–20.00 WIB)'
           : (isWeekday ? '• Jadwal: Weekday mulai 17.00 WIB' : '• Jadwal: Weekend fleksibel seharian'),
-        calc.isSurabayaBarat
-          ? '• Transport: FREE transport (area Surabaya Barat)'
-          : `• Transport: Exclude fee transport (area ${calc.area}, fee transport menyesuaikan jarak)`,
+        `• Transport: Exclude fee transport (area ${calc.area}, fee transport menyesuaikan sesuai tempat)`,
         '• Venue free izin kamera (charge kamera ditanggung customer)',
         '',
         'Aku sudah setuju T&C Jepret Dulu! Mohon cek jadwalnya, ya!'
